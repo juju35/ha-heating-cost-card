@@ -196,7 +196,7 @@ class HeatingCostCard extends RcCard {
     this._busy = true;
     const now = Date.now();
     const tz = rcZone(h);
-    const season = hcSeason(now, tz);
+    const season = hcSeason(now, tz, this._config.season_start);
     try {
       const r = await h
         .callWS({
@@ -298,7 +298,7 @@ class HeatingCostCard extends RcCard {
     const tz = rcZone(h);
     // Fetched at first, every HC_REFRESH, and on a new day or new statistics.
     if (ids.length && c.show_winter !== false && h.callWS && !this._busy && (!ws || ws.key !== key || ws.day !== rcDayStart(now, tz))) this._fetch();
-    const season = hcSeason(now, tz);
+    const season = hcSeason(now, tz, this._config.season_start);
     const winter = ws && ws.key === key ? hcWinter(list, ws.rows, season, now) : null;
     return { state, none: state === "none", list, ranked, best, yours, outside, outId, cross, winter, season, name: c.title || this._t("title"), now };
   }
@@ -579,6 +579,7 @@ class HeatingCostCard extends RcCard {
 // The sources are a list: YAML only.
 const hcSchema = (booleans) => (lang) => [
   { name: "outside", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+  { name: "season_start", selector: { number: { min: 1, max: 12, step: 1, mode: "box" } } },
   { name: "title", selector: { text: {} } },
   { name: "navigation_path", selector: { navigation: {} } },
   ...rcBooleans(...booleans),
@@ -589,7 +590,7 @@ const hcSchema = (booleans) => (lang) => [
   ...rcAdvanced(HC_I18N, lang, "language"),
 ];
 
-const HC_HELPERS = ["outside", "show_winter", "zoom", "language"];
+const HC_HELPERS = ["outside", "season_start", "show_winter", "zoom", "language"];
 
 const HeatingCostCardEditor = rcEditor({
   card: HeatingCostCard,

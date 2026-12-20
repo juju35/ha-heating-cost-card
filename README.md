@@ -39,7 +39,7 @@ An illustrated Lovelace card for the **cost of heating**: what 1 kWh of heat cos
 - **The advice**: *Cheapest right now* among yours, with its COP and price; for a heat pump on a **COP curve**, the outside temperature under which another source of yours wins (*Pellets wins under −4 °C*), or above which the heat pump wins again
 - **A cheaper source** that is not yours (by more than 15 %): the status turns amber, *Heat pump would be cheaper*, with both prices
 - **The heat pump's COP**: fixed (`cop`), from a sensor, or on a curve of the outside temperature (`cop_curve`), read in the outside sensor's own unit (°C or °F)
-- **This winter**, month by month from October: each source's cost sensor, or its energy sensor times its price, from the recorder's monthly statistics; the current month projected to its end; the total and what it **saved** against heating with the dearest source of the list (from May to September: last winter)
+- **This winter**, month by month from October (`season_start` for another month, 4 south of the equator): each source's cost sensor, or its energy sensor times its price, from the recorder's monthly statistics; the current month projected to its end; the total and an estimate of what it **saved** against heating with the dearest of your own sources (`installed`), else with electric heaters when listed — never against a source you do not have (once the season is over: the whole last season)
 - **Illustrated header**: the boiler room — the heat pump's outdoor unit through the window (its **fan spins** while a heat pump is yours), the wall-hung boiler (its screen lit for gas or oil), a radiator (warm for electric heating), the stove and its flue (its **flame** for pellets or logs), a bag of pellets and a basket of logs; a green light on the floor under the cheapest source; night with a dark theme
 - **Mini card**: the header alone, its zoom button opens the full card in place
 - **Tap a source** with a price sensor to open its details
@@ -142,6 +142,7 @@ sources:
 |---|---|---|---|
 | `sources` | list | | Both, YAML only: the heating sources (below) |
 | `outside` | string | a sensor named *outdoor* or *outside* | Both: the outside temperature, for a heat pump's `cop_curve` |
+| `season_start` | number | `10` | Both: the month the heating season starts in, 1 to 12 (seven months long; `4` south of the equator) |
 | `title` | string | *Heating cost* | Card title |
 | `navigation_path` | string | | Both: a path to open on a tap on the header |
 | `show_title` | boolean | `true` | Both: the title |
@@ -206,7 +207,7 @@ Each source:
 - **Prices**: shown in cents for the euro (*7.8 c€*), with three decimals in any other currency (Home Assistant's `currency`)
 - **COP curve**: straight lines between its points, flat past the first and the last; the crossing with the cheapest other source of yours is looked for from 15° below the curve's first point to 15° above its last, and shown in whole degrees of the outside sensor's unit
 - **Status**: *X cheapest* (green) names the cheapest of yours (of every source when none is marked `installed`); *X would be cheaper* (amber) when a source that is not yours costs at least 15 % less
-- **Winter**: the monthly `change` of every `cost` and `energy` statistic (`recorder/statistics_during_period`, period `month`) from the 1st of October, in Home Assistant's time zone; a source's cost is its `cost` change, else its `energy` change times its price now; the current month is projected to its end once a tenth of it has passed; *saved*: the heat (energy × kWh per unit × efficiency) priced at the dearest source of the list, less what it cost
+- **Winter**: the monthly `change` of every `cost` and `energy` statistic (`recorder/statistics_during_period`, period `month`) from the 1st of the season's first month (October by default), in Home Assistant's time zone; a source's cost is its `cost` change, else its `energy` change times its price now; the current month is projected to its end once a tenth of it has passed; *saved*: the heat (energy × kWh per unit × efficiency, today's efficiency and prices, so an estimate) priced at the dearest of your `installed` sources (at least two), else at electric heaters, less what it cost; not shown without either
 - **Refresh**: the card redraws on each change of its sensors; the statistics are fetched again every hour and on a new day
 
 ## Development

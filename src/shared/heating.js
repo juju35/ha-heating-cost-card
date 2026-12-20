@@ -11,8 +11,8 @@ export const HC_KINDS = {
   pellets: { unit: "kg", kwh: 4.8, eff: 0.85, icon: "mdi:fire" },
   wood: { unit: "stere", kwh: 1700, eff: 0.7, icon: "mdi:pine-tree" },
 };
-// The heating season: October to April (month indexes 9 to 3).
-export const HC_SEASON_START = 9;
+// The heating season: seven months from `season_start` (October by default, 4 for April south of the equator).
+export const HC_SEASON_START = 10;
 export const HC_SEASON_MONTHS = 7;
 // An outside temperature sensor, by its name.
 export const HC_OUTSIDE = /outdoor|outside|ext(é|e)rieur|au(ss|ß)en|exterior|esterno|buiten/i;
@@ -91,18 +91,19 @@ export const hcCrossing = (hp, other) => {
   return null;
 };
 
-// The heating season the card shows, in `tz`: October to the current month in winter; the whole last winter from May
-// to September (`last`). Each month's start and end (ms).
-export const hcSeason = (now, tz) => {
+// The heating season the card shows, in `tz`: from its first month (1 to 12) to the current month while it lasts; the
+// whole last season once it is over (`last`). Each month's start and end (ms).
+export const hcSeason = (now, tz, first = HC_SEASON_START) => {
   const p = rcParts(now, tz);
-  const summer = p.mo > 3 && p.mo < HC_SEASON_START;
-  const y0 = p.mo >= HC_SEASON_START ? p.y : p.y - 1;
-  const n = summer ? HC_SEASON_MONTHS : p.mo >= HC_SEASON_START ? p.mo - HC_SEASON_START + 1 : p.mo + 12 - HC_SEASON_START + 1;
+  const start = (Math.round(Number(first)) || HC_SEASON_START) - 1;
+  const offset = (((p.mo - start) % 12) + 12) % 12;
+  const over = offset >= HC_SEASON_MONTHS;
+  const n = over ? HC_SEASON_MONTHS : offset + 1;
   const months = Array.from({ length: n }, (_, k) => ({
-    start: rcWall(y0, HC_SEASON_START + k, 1, 0, 0, tz),
-    end: rcWall(y0, HC_SEASON_START + k + 1, 1, 0, 0, tz),
+    start: rcWall(p.y, p.mo - offset + k, 1, 0, 0, tz),
+    end: rcWall(p.y, p.mo - offset + k + 1, 1, 0, 0, tz),
   }));
-  return { last: summer, months };
+  return { last: over, months };
 };
 
 // Each month's cost (and heat) from the recorder's monthly changes: a source's `cost` entity, else its `energy`
@@ -110,7 +111,11 @@ export const hcSeason = (now, tz) => {
 // is projected to its end (`projected`), once a tenth of it has passed. `saved`: what the same heat would have cost
 // from the dearest source of the list, less what it cost.
 export const hcWinter = (list, rows, season, now) => {
-  const dearest = Math.max(...list.map((s) => s.cost ?? 0));
+  // The saving is weighed against the dearest of your own sources, else against electric heaters when listed: never
+  // against a source you do not have and would not heat with. None without one (no `saved`).
+  const mine = list.filter((s) => s.mine && s.cost != null);
+  const electric = list.find((s) => s.type === "electric" && s.cost != null);
+  const dearest = mine.length > 1 ? Math.max(...mine.map((s) => s.cost)) : (electric?.cost ?? 0);
   const months = season.months.map((m) => {
     let cost = 0;
     let heat = 0;

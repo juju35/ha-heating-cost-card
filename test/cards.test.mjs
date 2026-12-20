@@ -78,6 +78,12 @@ test("the season: October to this month, the whole last winter in summer, in Hom
   // In Auckland, October starts at its midnight, not the browser's.
   const nz = hc.hcSeason(NOW, "Pacific/Auckland");
   assert.equal(new Date(nz.months[0].start).toISOString(), "2026-09-30T11:00:00.000Z");
+  // South of the equator: from April (season_start: 4), the whole last season in December.
+  const south = hc.hcSeason(NOW, undefined, 4);
+  assert.equal(south.last, true);
+  assert.equal(south.months[0].start, new Date(2026, 3, 1).getTime());
+  assert.equal(south.months.at(-1).end, new Date(2026, 10, 1).getTime());
+  assert.equal(hc.hcSeason(new Date(2027, 5, 10).getTime(), undefined, 4).months.length, 3, "April to June");
 });
 
 test("the winter: the cost of each month, the current one projected, the saving against the dearest source", () => {
@@ -93,6 +99,14 @@ test("the winter: the cost of each month, the current one projected, the saving 
   assert.equal(w.months[2].projected, true);
   assert.ok(w.months[2].total > w.months[2].cost * 1.5, "December projected to its 31st");
   assert.ok(w.saved > 0);
+  // Against your dearest source, never one you do not have: with a single source of yours, against electric heaters.
+  const mine = list.filter((x) => x.mine);
+  const ref = Math.max(...mine.map((x) => x.cost));
+  assert.ok(Math.abs(w.saved - (w.heat * ref - w.cost)) < 1e-6);
+  const one = list.map((x) => ({ ...x, mine: x.type === "heat_pump" }));
+  const elec = list.find((x) => x.type === "electric").cost;
+  assert.ok(Math.abs(hc.hcWinter(one, rows, season, NOW).saved - (w.heat * elec - w.cost)) < 1e-6);
+  assert.equal(hc.hcWinter(one.filter((x) => x.type !== "electric"), rows, season, NOW).saved, 0, "nothing to weigh against");
   assert.equal(hc.hcWinter(list, {}, season, NOW).any, false, "no statistics");
 });
 
@@ -122,7 +136,7 @@ test("full card: the advice and when it changes, the ranking with yours marked, 
   assert.match(html, /This winter/);
   assert.match(html, /Dec\*/);
   assert.match(html, /\* projected/);
-  assert.match(html, /saved €/);
+  assert.match(html, /saved ≈ €/);
   assert.deepEqual(json(hass.ws[0].statistic_ids), ["sensor.heat_pump_energy", "sensor.pellets_bought"]);
   assert.equal(hass.ws[0].period, "month");
   assert.match(html, /class="fan"><path[\s\S]*animateTransform/, "the fan spins: a heat pump is yours");
