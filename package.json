@@ -1,6 +1,6 @@
 {
   "name": "ha-heating-cost-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "An illustrated Lovelace card for Home Assistant heating costs: the price of 1 kWh of heat from each source (heat pump, wood, pellets, gas, oil, electric), the cheapest now and the winter month by month.",
   "repository": {
     "type": "git",

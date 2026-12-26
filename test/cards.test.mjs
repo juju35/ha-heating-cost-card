@@ -15,7 +15,8 @@ const make = async (tag, config, hass = makeHass({ now: NOW })) => {
   const card = new cards[tag]();
   card.attachShadow();
   const nodes = {};
-  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  // No <ha-card> yet at each draw: the whole card is written, for the tests to read.
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (nodes[s] ||= fakeNode()));
   card.setConfig({ type: `custom:${tag}`, ...config });
   card.hass = hass;
   await settle();
@@ -23,6 +24,33 @@ const make = async (tag, config, hass = makeHass({ now: NOW })) => {
   return card;
 };
 const HOME = { sources: SOURCES, outside: "sensor.outdoor_temperature" };
+
+test("the time that goes by does not redraw the card while it shows the same", async () => {
+  let now = NOW;
+  const later = load({ now: () => now });
+  const hass = makeHass({ now: NOW });
+  for (const tag of ["heating-cost-card", "heating-cost-mini-card"]) {
+    const card = new later.cards[tag]();
+    card.attachShadow();
+    card.setConfig(HOME);
+    card.hass = hass;
+    await settle();
+    await settle();
+    card.hass = { ...hass };
+    assert.match(card.shadowRoot.innerHTML, /class="lvl-best/);
+    let draws = 0;
+    const fill = card._fill;
+    card._fill = function (...args) {
+      draws++;
+      return fill.apply(this, args);
+    };
+    for (let i = 0; i < 120; i++) {
+      now += 160;
+      card.hass = { ...hass };
+    }
+    assert.equal(draws, 0, tag);
+  }
+});
 
 test("both cards are registered, with their editors and a picker entry", () => {
   for (const tag of ["heating-cost-card", "heating-cost-mini-card"]) {

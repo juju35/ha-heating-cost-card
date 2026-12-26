@@ -440,8 +440,10 @@ class HeatingCostCard extends RcCard {
   _draw(m) {
     const c = this._config;
     const status = this._status(m);
-    const w = m.winter;
-    const parts = [m.state, m.ranked.map((s) => [s.i, s.cost, s.eff, s.price]), m.outside, m.cross?.t, w && [w.cost, w.saved, w.months.map((x) => x.total)], this._night(), this._dark()];
+    // The winter as drawn: the projection of the current month follows the clock, its decimals would redraw the card at
+    // every update.
+    const winter = this._winter(m);
+    const parts = [m.state, m.ranked.map((s) => [s.i, s.cost, s.eff, s.price]), m.outside, m.cross?.t, winter, this._night(), this._dark()];
     if (!this._changed(parts)) return;
     const sub = c.show_subtitle !== false ? this._sub(m) : "";
     const subHtml = sub ? `<div class="subt">${rcEsc(sub)}</div>` : "";
@@ -458,7 +460,7 @@ class HeatingCostCard extends RcCard {
       this._fitPill();
       return;
     }
-    this._paint(m.state, head + this._advice(m) + this._ranking(m) + this._winter(m), "", dk);
+    this._paint(m.state, head + this._advice(m) + this._ranking(m) + winter, "", dk);
     this._fitPill();
   }
 
@@ -617,8 +619,7 @@ class HeatingCostMiniCard extends rcMini(HeatingCostCard, "heating-cost-mini-car
     const subHtml = sub ? `<div class="subt">${rcEsc(sub)}</div>` : "";
     // `illustration: false`: the plain mini card, like the full card's plain header.
     if (c.illustration !== false) {
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, subHtml, m.none ? "" : status)}</ha-card>`;
+      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, subHtml, m.none ? "" : status));
       if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
     } else
       this._paintMini({ level: m.state, icon: "mdi:radiator", status: m.none ? "" : status, chips: sub ? `<span class="r"><span>${rcEsc(sub)}</span></span>` : "", cls: this._dark() ? " dk" : "", title: m.name });

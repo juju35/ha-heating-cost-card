@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 - 2026-12-26
+
+### Fixes
+- The card was drawn again at every update of Home Assistant, several times a second, during a heating season: the projection of the current month follows the clock.
+- The dashboard no longer jumps back up when the card is drawn again.
+
 ## 1.0.0 - 2026-12-20
 
 ### Features
