@@ -456,12 +456,10 @@ class HeatingCostCard extends RcCard {
           </div>`;
     const dk = this._dark() ? " dk" : "";
     if (m.none || m.state === "offline") {
-      this._paint(m.state, `${head}<div class="hint">${rcEsc(this._t(m.none ? "no_source" : "no_price"))}</div>`, "", dk);
-      this._fitPill();
+      if (this._paint(m.state, `${head}<div class="hint">${rcEsc(this._t(m.none ? "no_source" : "no_price"))}</div>`, "", dk)) this._fitPill();
       return;
     }
-    this._paint(m.state, head + this._advice(m) + this._ranking(m) + winter, "", dk);
-    this._fitPill();
+    if (this._paint(m.state, head + this._advice(m) + this._ranking(m) + winter, "", dk)) this._fitPill();
   }
 
   _bindAfter(root) {
@@ -619,10 +617,10 @@ class HeatingCostMiniCard extends rcMini(HeatingCostCard, "heating-cost-mini-car
     const subHtml = sub ? `<div class="subt">${rcEsc(sub)}</div>` : "";
     // `illustration: false`: the plain mini card, like the full card's plain header.
     if (c.illustration !== false) {
-      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, subHtml, m.none ? "" : status));
+      if (!this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, subHtml, m.none ? "" : status))) return;
       if (c.navigation_path) rcBindNav(this.shadowRoot.querySelector(".head"), c.navigation_path);
-    } else
-      this._paintMini({ level: m.state, icon: "mdi:radiator", status: m.none ? "" : status, chips: sub ? `<span class="r"><span>${rcEsc(sub)}</span></span>` : "", cls: this._dark() ? " dk" : "", title: m.name });
+    } else if (!this._paintMini({ level: m.state, icon: "mdi:radiator", status: m.none ? "" : status, chips: sub ? `<span class="r"><span>${rcEsc(sub)}</span></span>` : "", cls: this._dark() ? " dk" : "", title: m.name }))
+      return;
     this._fitPill();
   }
 }
