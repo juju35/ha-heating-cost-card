@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-heating-cost-card/main/images/icon.svg" alt="Heating Cost Card" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-heating-cost-card">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center">
   <a href="https://www.nordpoolgroup.com"><img src="https://raw.githubusercontent.com/juju35/ha-heating-cost-card/main/images/nordpool.png" alt="Nord Pool" height="48"></a>&nbsp;&nbsp;
   <a href="https://tibber.com"><img src="https://raw.githubusercontent.com/juju35/ha-heating-cost-card/main/images/tibber.png" alt="Tibber" height="48"></a>&nbsp;&nbsp;
